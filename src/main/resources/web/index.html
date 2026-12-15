@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>AMC Renewal Revenue Engine · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> AMC Renewal Engine <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your contracts are stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Field service · AMC · India &amp; Philippines</p>
+    <h1>Prove the visits you promised</h1>
+    <p class="lede">Every contract's visit schedule is worked out from its plan and start date, every visit is logged in an append-only register, and the renewal pipeline shows what each position rests on — days to expiry, visits delivered against visits promised, and the last contact you can prove. Nudges are written here and sent by you, from your own phone.</p>
+    <div class="who">
+      <span class="pill">AMC operators — aircon, RO, lift, DG</span>
+      <span class="pill reg">Promised vs delivered, honestly</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <section class="panel">
+    <h2>Contracts</h2>
+    <p class="hint" id="roster-summary"></p>
+    <ul class="findings" id="quiet-contracts"></ul>
+    <div class="tablewrap"><table class="board" id="contracts"></table></div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="new-contract">New contract</button>
+      <button class="btn ghost" type="button" id="toggle-settings">Settings</button>
+    </div>
+  </section>
+
+  <section class="panel" id="settings-panel" hidden>
+    <h2>Settings</h2>
+    <p class="hint">These are your firm's working practice, not anyone's rule. The renewal windows start at 30, 15 and 7 days before expiry because that is a common rhythm — change them to yours.</p>
+    <form id="settings-form" class="grid2">
+      <div class="field"><label for="p-firmName">Firm name <span class="hint">signed at the end of every prepared nudge</span></label><input type="text" id="p-firmName" name="firmName"></div>
+      <div class="field"><label for="p-nudgeWindows">Renewal windows <span class="hint">days before expiry, comma separated</span></label><input type="text" id="p-nudgeWindows" name="nudgeWindows" inputmode="numeric"></div>
+      <div class="field"><label for="p-graceDays">Recording window <span class="hint">days after a visit is due that it may still be logged before it counts as not recorded</span></label><input type="text" id="p-graceDays" name="graceDays" inputmode="numeric"></div>
+      <div class="field"><label for="p-currency">Currency <span class="hint">amounts are held in whole paise or centavos</span></label>
+        <select id="p-currency" name="currency">
+          <option value="INR">INR — rupees (paise)</option>
+          <option value="PHP">PHP — pesos (centavos)</option>
+        </select></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save settings</button></div>
+    </form>
+  </section>
+
+  <section class="panel" id="contract-form-panel" hidden>
+    <h2 id="contract-form-title">New contract</h2>
+    <p class="hint" id="contract-form-note"></p>
+    <form id="contract-form" class="grid2">
+      <div class="field"><label for="c-customer">Customer</label><input type="text" id="c-customer" name="customer" required></div>
+      <div class="field"><label for="c-phone">Phone <span class="hint">used only to build a link you tap; never dialled or messaged by this tool</span></label><input type="text" id="c-phone" name="phone"></div>
+      <div class="field"><label for="c-site">Site address</label><input type="text" id="c-site" name="site"></div>
+      <div class="field"><label for="c-assetKind">Equipment</label>
+        <select id="c-assetKind" name="assetKind">
+          <option value="">— not stated —</option>
+          <option value="aircon">aircon</option>
+          <option value="RO plant">RO plant</option>
+          <option value="lift">lift</option>
+          <option value="DG set">DG set</option>
+          <option value="other">other</option>
+        </select></div>
+      <div class="field"><label for="c-assetTag">Asset tag <span class="hint">your own number for the unit</span></label><input type="text" id="c-assetTag" name="assetTag"></div>
+      <div class="field"><label for="c-notes">Notes</label><input type="text" id="c-notes" name="notes"></div>
+      <div class="field" id="field-signedOn"><label for="c-signedOn">Signed on</label><input type="date" id="c-signedOn" name="signedOn"></div>
+      <div class="field"><label for="c-startDate">Cover starts</label><input type="date" id="c-startDate" name="startDate" required></div>
+      <div class="field"><label for="c-planLabel">Plan name</label><input type="text" id="c-planLabel" name="planLabel" placeholder="Quarterly AMC"></div>
+      <div class="field"><label for="c-intervalMonths">One visit every <span class="hint">months</span></label>
+        <select id="c-intervalMonths" name="intervalMonths">
+          <option value="1">1 month — monthly</option>
+          <option value="2">2 months</option>
+          <option value="3" selected>3 months — quarterly</option>
+          <option value="4">4 months</option>
+          <option value="6">6 months — half-yearly</option>
+          <option value="12">12 months — yearly</option>
+        </select></div>
+      <div class="field"><label for="c-termMonths">Term <span class="hint">months of cover</span></label><input type="text" id="c-termMonths" name="termMonths" inputmode="numeric" value="12" required></div>
+      <div class="field"><label for="c-value">Contract amount <span class="hint" id="value-unit"></span></label><input type="text" id="c-value" name="value" inputmode="decimal" required></div>
+      <p class="hint" id="plan-preview"></p>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="contract-save">Save contract</button>
+        <button class="btn ghost" type="button" id="contract-cancel">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" id="contract-panel" hidden>
+    <h2 id="contract-title"></h2>
+    <p class="hint" id="contract-sub"></p>
+
+    <div class="position" id="position"></div>
+    <ul class="findings" id="contract-notes"></ul>
+
+    <h3>Promised visits</h3>
+    <p class="hint">Derived from the plan and the start date, so a correction to the plan moves the dates. What was promised at signing is held separately and cannot fall.</p>
+    <div class="tablewrap"><table class="board" id="slots"></table></div>
+
+    <h3>Record a visit</h3>
+    <p class="hint">The register only grows. There is no edit and no delete: a correction is a new line naming the one it replaces, and the original stays visible. The recording time is this machine's clock; the visit date is what you assert.</p>
+    <form id="visit-form" class="grid3">
+      <div class="field"><label for="v-slot">Which visit</label><select id="v-slot" name="slot"></select></div>
+      <div class="field"><label for="v-outcome">Outcome</label>
+        <select id="v-outcome" name="outcome">
+          <option value="DELIVERED">Delivered</option>
+          <option value="MISSED">Missed</option>
+        </select></div>
+      <div class="field"><label for="v-visitDate">Visit date <span class="hint">asserted</span></label><input type="date" id="v-visitDate" name="visitDate" required></div>
+      <div class="field"><label for="v-technician">Technician</label><input type="text" id="v-technician" name="technician"></div>
+      <div class="field"><label for="v-note">Note <span class="hint">job card number, or why it was missed</span></label><input type="text" id="v-note" name="note"></div>
+      <div class="field"><label for="v-supersedes">Corrects log line <span class="hint">leave empty for a new record</span></label><input type="text" id="v-supersedes" name="supersedes" inputmode="numeric"></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Append to the register</button></div>
+    </form>
+
+    <h3>Visit register</h3>
+    <div class="tablewrap"><table class="board" id="log"></table></div>
+
+    <h3>Renewal nudges</h3>
+    <p class="hint">This tool writes the message and gives you a link. <strong>It sends nothing.</strong> Tap the link, send it from your own WhatsApp or messaging app, then come back and mark it sent — until you do, it reads as prepared.</p>
+    <div id="windows"></div>
+    <div id="nudges"></div>
+
+    <h3>Renew or close</h3>
+    <p class="hint" id="renew-hint"></p>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="renew-contract">Renew into a new contract</button>
+      <button class="btn ghost" type="button" id="edit-contract">Edit customer details</button>
+      <button class="btn ghost" type="button" id="correct-plan">Correct the plan</button>
+      <a class="btn ghost" id="proof-csv">Download the visit proof (CSV)</a>
+    </div>
+    <form id="close-form" class="grid3">
+      <div class="field"><label for="x-date">Close early on</label><input type="date" id="x-date" name="date"></div>
+      <div class="field"><label for="x-reason">Reason</label><input type="text" id="x-reason" name="reason"></div>
+      <div class="btnrow"><button class="btn ghost danger" type="submit">Close this contract</button></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Renewal pipeline</h2>
+    <p class="hint" id="pipeline-summary"></p>
+    <div class="tablewrap"><table class="board" id="pipeline"></table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Visit-due calendar</h2>
+    <div class="calhead">
+      <button class="btn ghost" type="button" id="cal-prev">&larr;</button>
+      <span class="mon" id="cal-month"></span>
+      <button class="btn ghost" type="button" id="cal-next">&rarr;</button>
+      <span class="hint" id="cal-summary"></span>
+    </div>
+    <div class="calgrid" id="calendar"></div>
+    <p class="hint">An empty day means no visit was scheduled for it. It does not mean nothing is outstanding — the contracts with visits past their recording window are counted above and listed in the pipeline.</p>
+  </section>
+
+  <div class="note">
+    <p>A register and a reminder list, not an accounting system and not a contract. It knows only what you typed in. Customer phone numbers and site addresses are stored in one file on this machine and are never sent anywhere; the renewal amounts are your own prices, with no tax of any kind applied.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Nothing leaves this machine</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

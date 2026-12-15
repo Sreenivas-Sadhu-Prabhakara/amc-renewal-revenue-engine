@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>AMC Renewal Revenue Engine · Open MSME</title>
+<meta name="description" content="A free, local tool for AMC firms running 50 to 2000 maintenance contracts: derives each contract's promised visit schedule from its plan, keeps an append-only visit register, proves visits delivered against visits promised, and runs a renewal pipeline with prepared — never auto-sent — WhatsApp and SMS nudges.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> AMC Renewal Engine <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Field service · AMC · India &amp; Philippines</p>
+    <h1>Prove the visit cadence you promised</h1>
+    <p class="lede">An AMC firm loses renewals twice over: the contract end dates live in a diary, so the call comes after the customer has already gone elsewhere; and when the customer asks "how many visits did you actually do?", nobody can answer. This tool derives every contract's visit schedule from its plan, keeps an append-only register of what was actually done, and puts <em>visits delivered against visits promised</em> next to every renewal — including when that number is embarrassing.</p>
+    <div class="who">
+      <span class="pill">AMC operators — aircon, RO, lift, DG</span>
+      <span class="pill reg">50 to 2000 contracts</span>
+      <span class="pill">One jar, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>You record a <strong>contract</strong>: the customer, the site, the unit, the plan ("one visit every three months for twelve months"), the start date and the amount. Everything else follows.</p>
+
+    <p><strong>The schedule is derived, not stored.</strong> The promised visits come out of the start date and the plan every time they are shown, so correcting a mistyped start date moves the dates instead of leaving a stale list behind. What was promised <em>at signing</em> is snapshotted separately — so a later change to the plan can move the dates but <strong>can never reduce the number of visits owed</strong>. If the corrected plan generates fewer visits than the signed one, the difference is reported as a shortfall, named as such.</p>
+
+    <p><strong>The visit register only grows.</strong> There is no edit and no delete. A correction is a new line that names the line it replaces; the original stays visible, struck through and marked superseded. The time a line was written comes from this machine's clock and cannot be set by hand; the date you assert the visit happened is a separate, clearly labelled field. A missed visit stays in the schedule as a missed visit — it is never back-filled and never quietly disappears.</p>
+
+    <p><strong>Promised against delivered, honestly.</strong> Four visits promised and three delivered is a shortfall the customer can claim on, and it is shown that way — on the contract, in the pipeline, and in the renewal nudge. Renewing a contract does not clear what the old one failed to deliver: the renewal starts its own schedule and the renewal's page carries the predecessor's shortfall so that writing it off is a decision somebody takes.</p>
+
+    <p><strong>Nudges are prepared, never sent.</strong> When a contract enters one of your renewal windows the tool writes the message — including the delivery position and any shortfall — and gives you a <code>wa.me</code> or <code>sms:</code> link. You tap it, send it from your own phone, and come back and mark it sent. Until you do, it reads "prepared, not sent". <strong>The tool makes no outbound network call of any kind.</strong></p>
+
+    <p><strong>A calendar and a pipeline.</strong> The calendar shows every promised visit for a month across all contracts, colour-coded by what is recorded against it. The pipeline lists the contracts worth a call, soonest expiry first, and prints next to each one exactly what put it there: days to expiry, visits delivered against visits promised, and the last contact you can prove.</p>
+
+    <h2>Who it's for</h2>
+    <p>AMC operators running 50 to 2000 contracts — aircon and HVAC firms, RO and water-treatment companies, lift maintainers, DG-set servicers — in India and the Philippines, typically one owner plus a handful of technicians, with the renewal diary in somebody's head. One person, one machine, one file.</p>
+
+    <h2>The rules it implements</h2>
+    <p>There is no statute behind an AMC visit schedule — it is a commercial promise — so everything here is either calendar arithmetic, stated below so it can be argued with, or a setting you own.</p>
+
+    <h3>Schedule arithmetic</h3>
+    <div class="tablewrap">
+    <table class="breakdown">
+      <tr><td><strong>Rule</strong></td><td><strong>What it means</strong></td></tr>
+      <tr><td>Visit <em>i</em> is due on <code>start + (i−1) × interval</code> months</td><td>Always counted from the start date, never from the previous visit.</td></tr>
+      <tr><td>A short month clamps; the anchor day returns</td><td>A contract starting 31 January, monthly, reads 31 Jan, <strong>28 Feb</strong>, <strong>31 Mar</strong>, 30 Apr, 31 May. Counting from the previous visit would leave the rest of the year on the 28th.</td></tr>
+      <tr><td>Cover runs to <code>start + term</code> months, minus one day</td><td>A twelve-month contract from 1 January ends 31 December. A visit is scheduled while its due date is on or before that day.</td></tr>
+      <tr><td>Leap years need no special case</td><td>29 Feb 2024 + 12 months is 28 Feb 2025; the 29th returns in 2028. A quarterly plan from 29 November lands on 29 Feb 2024 and on 28 Feb 2025.</td></tr>
+      <tr><td>A term shorter than one interval promises one visit</td><td>Two months of cover on a quarterly plan: one visit, due on the start date. Not none.</td></tr>
+      <tr><td>An interval that does not divide the term leaves a tail</td><td>Quarterly over ten months gives four visits and 30 days of cover after the last one. The tail is reported so you can lengthen the term or shorten the interval.</td></tr>
+      <tr><td>The recording window closes</td><td>A visit may be logged up to <em>grace</em> days after it was due (7 by default, yours to change) — but never into the next visit's window, and never past the last day of cover.</td></tr>
+    </table>
+    </div>
+
+    <h3>Promised against delivered</h3>
+    <p>Every promised visit sits in exactly one column, and the columns add up to the obligation:</p>
+    <div class="tablewrap">
+    <table class="breakdown">
+      <tr><td><strong>delivered</strong></td><td>a live register line says it happened</td></tr>
+      <tr><td><strong>missed</strong></td><td>a line records it as missed, with a reason</td></tr>
+      <tr><td><strong>nothing recorded</strong></td><td>past its recording window with no line at all — counted against you, never read as "fine"</td></tr>
+      <tr><td><strong>due now</strong></td><td>due, still inside the recording window</td></tr>
+      <tr><td><strong>not yet due</strong></td><td>ahead of us</td></tr>
+      <tr><td><strong>never fell due</strong></td><td>the contract was closed or renewed early before this visit came round — still promised, still counted</td></tr>
+      <tr><td><strong>lost to a plan change</strong></td><td>the signed plan promised more visits than the plan now on file; the signed figure wins</td></tr>
+    </table>
+    </div>
+    <p><strong>Shortfall</strong> is everything promised that is neither delivered nor still ahead: missed + nothing recorded + never fell due + lost to a plan change. <strong>A contract with nothing logged is not a contract with nothing due</strong> — it is a contract whose whole delivery so far is a shortfall, and the tool lists those contracts separately on the front page.</p>
+
+    <h3>Money</h3>
+    <p>Amounts are whole <strong>paise</strong> or <strong>centavos</strong> in a <code>long</code>, never a floating-point number, with the currency part of the value. Two rounding rules, both deliberate: the per-visit price is the contract amount divided by the number of promised visits, <strong>rounded half up</strong> — a display figure. The value behind a shortfall is an <strong>exact allocation</strong>: the amount is split so the parts always add back to the whole, and the shortfall takes the largest shares first, so a figure a customer could claim on is never rounded down against them. ₹10,000 over three visits is 3,333.34 + 3,333.33 + 3,333.33; two visits short is ₹6,666.67, not ₹6,666.66.</p>
+    <p>No tax of any kind is applied. These are your own prices.</p>
+
+    <h3>Settings, not rules</h3>
+    <p>The renewal windows start at <strong>30, 15 and 7 days</strong> before expiry and the recording grace period at <strong>7 days</strong> because those are a common rhythm — not because anything says so. Both are yours to change in the interface, and the figures move with them.</p>
+
+    <h2>Worked example</h2>
+    <p>Acme Hotels, one aircon unit AC-7, quarterly AMC for twelve months from 1 January 2026, ₹24,000. Four visits: 1 January, 1 April, 1 July, 1 October. Three are logged. On 15 December:</p>
+    <pre>Acme Hotels · aircon AC-7 · C1 · cover 2026-01-01 to 2026-12-31
+
+delivered        3 of 4        promised at signing: 4
+shortfall        1             worth ₹6,000.00 of this contract
+nothing recorded 1             past the recording window
+per visit        ₹6,000.00     amount ÷ 4, rounded half up
+
+visit 1  2026-01-01  delivered        asserted 2026-01-06  Ravi
+visit 2  2026-04-01  delivered        asserted 2026-04-03  Ravi
+visit 3  2026-07-01  delivered        asserted 2026-07-05  Anil
+visit 4  2026-10-01  nothing recorded</pre>
+    <p>The contract is 16 days from expiry, so it is inside the 30-day window and the pipeline carries it with its evidence: <code>expires in 16 day(s) · 3 of 4 visits delivered · no contact recorded</code>. Preparing the WhatsApp nudge writes this:</p>
+    <pre>Hello Acme Hotels,
+
+Your AMC for aircon AC-7 at 12 MG Road, Bengaluru expires on
+2026-12-31 — in 16 day(s).
+
+Service on this contract so far: 3 of 4 visits delivered.
+We are short by 1 visit(s) (1 with nothing recorded at our end).
+We will make these good before renewal or adjust ₹6,000.00
+against the renewal.
+
+May we renew on the same quarterly for 12 months?
+
+— CoolCare Services</pre>
+    <p>Nothing is sent. The tool gives you the link; you tap it, send it, and mark it sent. If you then renew into a new contract from 1 January 2027, the new one starts with its own four visits and <em>the renewal's page says</em>: <code>renews C1 — the contract this one replaces is short: 3 of 4 visits delivered, 1 visit(s) not delivered, worth ₹6,000.00. Make them good or settle them — renewing does not clear them.</code></p>
+
+    <h2>Install &amp; run</h2>
+    <p>One jar, nothing outside the JDK — no Spring, no runtime dependencies. With Java 21 or later and Maven:</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/amc-renewal-revenue-engine
+cd amc-renewal-revenue-engine
+mvn -q package
+java -jar target/amc-renewal-revenue-engine.jar
+
+# choose a different port or data file
+java -jar target/amc-renewal-revenue-engine.jar -addr 127.0.0.1:8137 -data ~/amc.json
+
+# run the tests
+mvn -q test</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+
+    <h2>What it stores, and who can read it</h2>
+    <p>One JSON file at the path given by <code>-data</code>, shown in the interface. It holds <strong>customer names, phone numbers and site addresses</strong>. Writes are atomic — a temporary file in the same folder, renamed into place — with <strong>owner-only permissions (<code>rw-------</code>)</strong>, and a refused change is rolled back so memory and disk never disagree.</p>
+    <p>Who can read it: <strong>the operating-system account that runs the tool, and the superuser on that machine</strong> — nobody else, unless you copy the file somewhere else or change its permissions. There is no account, no server, no sync and no cloud. The tool makes no outbound network connection of any kind: no telemetry, no update check, no third-party script or font, and it never contacts WhatsApp, any SMS gateway or any customer. Exported files are named by contract id only, never by customer name or number.</p>
+
+    <h2>Scope and accuracy</h2>
+    <div class="note">
+      <p>A visit register and a renewal reminder list — <strong>not</strong> an accounting system, not a field-service dispatch tool, and not the contract itself. It does not raise invoices, calculate tax, schedule technicians, track spares or route anybody. It does not send messages; it writes them for you to send.</p>
+      <p>It is <strong>not tamper-evident</strong>. The register is append-only through this tool's own interface, but the file underneath is plain JSON: anyone who can write that file can rewrite it. It is evidence of your own record-keeping, not proof against a determined forger.</p>
+      <p>Visit dates are what the operator <em>asserts</em>, and are labelled that way everywhere. The tool knows only what was typed in: a visit nobody logged reads as not delivered, which is the right default — but it is not the same as a visit that did not happen.</p>
+      <p>The 30/15/7-day windows and the 7-day recording grace are this tool's defaults, not anyone's rule. Set them to your firm's practice.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
